@@ -107,9 +107,18 @@ Seven tracks, each with **Basic** and **Advanced** levels (or Mixed):
 | NOC Operations | Triage, escalation, SLA thinking, outage communication |
 | SOC Operations | Alert triage, beaconing, credential theft, containment order |
 
-- **70 scenario questions** (5 basic + 5 advanced per track) with
-  shuffled choices, instant explanations, streaks, accuracy tracking,
-  and a **Review Missed** mode.
+- **140 real-world scenario questions** (10 basic + 10 advanced per
+  track) based on frequently-tested exam topics and real NOC/SOC
+  situations, with shuffled choices, a **💡 hint** you can reveal
+  before answering, an explanation after, a **🧠 memory trick** for
+  your notes, streaks, accuracy tracking, and a **Review Missed** mode.
+- **⏱️ Timed Exam tab** — a separate tab with real-exam rules: choose
+  track, level, 10/20/30/50 questions and pace (1, 1.5 or 2 minutes
+  per question); countdown timer with auto-submit, flag-for-review,
+  question navigator, changeable answers, 70% pass mark, per-track
+  score breakdown, best-score history, and a full review with
+  explanations, hints and memory tricks. No hints during the exam
+  itself — they appear in the review.
 - **Unlimited Subnet Trainer** — generated problems asking for network
   address, broadcast, first/last usable host, usable host count, and
   subnet mask, with worked solutions. Basic: `/24`–`/30`.
@@ -143,7 +152,7 @@ Seven tracks, each with **Basic** and **Advanced** levels (or Mixed):
 | Local storage | JSON files in `data/` + browser `localStorage` | Device names, latency history, practice progress |
 | Probes | System `ping`, `arp`, `traceroute`/`tracert`, DNS lookups | Read-only; no port scanning |
 | Speed test | Cloudflare speed endpoint | Only when you click the button |
-| Tests | Python `unittest` (16 tests) + Node syntax checks | Run locally and in CI |
+| Tests | Python `unittest` (18 tests) + Node syntax checks | Run locally and in CI |
 | CI | GitHub Actions | Tests on every push and pull request |
 
 ## Architecture
@@ -341,7 +350,7 @@ python3 -m unittest discover -s tests
 node --check static/app.js && node --check static/practice.js
 ```
 
-16 unit tests cover ARP parsing, device naming/trust, latency-history
+18 unit tests cover ARP parsing, device naming/trust, latency-history
 summaries, Practice Lab track/simulation coverage, the Practice Lab's
 no-network-call isolation, and the security headers. GitHub Actions
 runs them on every push and pull request.
@@ -349,7 +358,7 @@ runs them on every push and pull request.
 ## Roadmap
 
 Future features are tracked in [ROADMAP.md](ROADMAP.md), including a
-timed exam mode, more questions per track, CLI command practice, a
+more questions per track (toward 25 basic + 25 advanced), CLI command practice, a
 VLSM trainer, log-analysis simulations, upload-speed history, latency
 and new-device alerts, and packaged Windows/macOS builds. Ideas and
 issues are welcome.

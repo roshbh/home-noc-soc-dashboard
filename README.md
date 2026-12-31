@@ -14,6 +14,16 @@ It runs entirely on your own computer with **Python 3.10+ and zero
 dependencies**: no `pip install`, no account, no cloud, no telemetry.
 Clone it, run one command, and it opens in your browser.
 
+## 🌐 Live demo
+
+**[roshbh.github.io/home-noc-soc-dashboard](https://roshbh.github.io/home-noc-soc-dashboard/)**
+
+Try it instantly in your browser — no install. The Practice Lab and
+Timed Exam work fully online. Monitoring panels show clearly-labelled
+**sample data** in the demo, because a web page cannot (and should not)
+see your home network: real monitoring only happens when you run the
+app locally on your own computer, and that data never leaves it.
+
 > Built as a hands-on learning project while studying for CompTIA A+ and
 > CCNA, inspired by the idea of a wall-mounted home network operations
 > screen. It is a study tool, not a replacement for professional
@@ -354,6 +364,21 @@ node --check static/app.js && node --check static/practice.js
 summaries, Practice Lab track/simulation coverage, the Practice Lab's
 no-network-call isolation, and the security headers. GitHub Actions
 runs them on every push and pull request.
+
+## Deployment (GitHub Pages demo)
+
+The demo is deployed with GitHub Pages from the `docs/` folder on the
+`main` branch (Settings → Pages → Deploy from a branch → `main` /
+`/docs`). `docs/` is generated from `static/` — after changing the
+frontend, rebuild and commit it:
+
+```bash
+python3 tools/build_pages.py
+```
+
+On `*.github.io` the app automatically enters demo mode (sample
+monitoring data, full Practice Lab / Timed Exam). You can preview demo
+mode locally with `http://127.0.0.1:8765/?demo=1`.
 
 ## Roadmap
 

@@ -4,8 +4,8 @@ Future features for the Home NOC / SOC Dashboard. Each item can become a
 GitHub Issue, then a branch + pull request.
 
 ## Practice Lab
-- [ ] Timed exam mode with score report (by track and level)
-- [ ] More questions: aim for 25 basic + 25 advanced per track
+- [x] Timed exam mode with score report (by track and level) — shipped Dec 30, 2026
+- [ ] More questions: 140 shipped Dec 30, 2026 (10+10 per track, with hints/memory tricks); aim for 25 basic + 25 advanced per track
 - [ ] CLI command practice (Cisco IOS, Linux, Windows) with typed answers
 - [ ] VLSM design trainer (given hosts per department, design subnets)
 - [ ] Log-analysis simulations with realistic SIEM-style log lines

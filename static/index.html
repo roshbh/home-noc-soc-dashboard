@@ -99,11 +99,16 @@
       <div id="history-stats" class="table-wrap"></div>
     </section>
 
+    <nav class="lab-tabs" role="tablist" aria-label="Study tabs">
+      <button data-lab="practice" class="active" role="tab">🏋️ Practice Lab</button>
+      <button data-lab="exam" role="tab">⏱️ Timed Exam</button>
+    </nav>
+
     <section class="panel practice-panel" id="practice-lab">
       <div class="history-head">
         <div>
           <h2>🏋️ Practice Lab — Basic &amp; Advanced</h2>
-          <p class="muted">Routing &amp; Switching · IP Addressing · DNS/DHCP · Security+ · CCNA · NOC · SOC.
+          <p class="muted">140 real-world scenario questions with hints &amp; memory tricks — Routing &amp; Switching · IP Addressing · DNS/DHCP · Security+ · CCNA · NOC · SOC.
           <strong>100% virtual:</strong> simulations run only in your browser — no packets are sent,
           nothing on your real network or this dashboard is changed, and live monitoring keeps running.</p>
         </div>
@@ -140,6 +145,61 @@
       <div id="practice-body" class="practice-body"></div>
       <p class="muted practice-foot">Progress is saved in this browser only.
         <button id="practice-reset" class="link-btn">Reset practice progress</button></p>
+    </section>
+
+
+    <section class="panel practice-panel hidden" id="exam-panel">
+      <div class="history-head">
+        <div>
+          <h2>⏱️ Timed Exam Mode</h2>
+          <p class="muted">Real-exam rules: countdown timer, no hints until review, flag questions,
+          change answers, auto-submit when time runs out. Questions are drawn from the same
+          140-question real-world scenario bank. <strong>100% virtual</strong> — nothing on your
+          real network is touched.</p>
+        </div>
+        <div class="practice-stats" id="exam-stats" aria-label="Exam history"></div>
+      </div>
+      <div class="practice-controls">
+        <label>Track
+          <select id="exam-track">
+            <option value="all">All tracks (mixed)</option>
+            <option value="routing-switching">Routing &amp; Switching</option>
+            <option value="ip-addressing">IP Addressing &amp; Subnetting</option>
+            <option value="dns-dhcp">DNS &amp; DHCP</option>
+            <option value="security-plus">Security+</option>
+            <option value="ccna">CCNA</option>
+            <option value="noc">NOC Operations</option>
+            <option value="soc">SOC Operations</option>
+          </select>
+        </label>
+        <label>Level
+          <select id="exam-level">
+            <option value="all">Basic + Advanced</option>
+            <option value="basic">Basic</option>
+            <option value="advanced">Advanced</option>
+          </select>
+        </label>
+        <label>Questions
+          <select id="exam-count">
+            <option value="10">10 questions</option>
+            <option value="20" selected>20 questions</option>
+            <option value="30">30 questions</option>
+            <option value="50">50 questions</option>
+          </select>
+        </label>
+        <label>Time per question
+          <select id="exam-pace">
+            <option value="60">1 minute (fast)</option>
+            <option value="90" selected>1.5 minutes (exam pace)</option>
+            <option value="120">2 minutes (relaxed)</option>
+          </select>
+        </label>
+        <button id="exam-start">▶ Start exam</button>
+      </div>
+      <div id="exam-body" class="practice-body">
+        <p class="muted">Pick a track, level and length, then start. Passing score: 70%.
+        Your best score and exam history are saved in this browser only.</p>
+      </div>
     </section>
 
     <section class="grid">

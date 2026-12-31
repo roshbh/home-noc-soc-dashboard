@@ -16,7 +16,71 @@ function renderAlerts() {
     ? alerts.slice(0, 8).map(a => `<li class="${a.level}">${a.time} — ${a.message}</li>`).join("")
     : `<li class="muted">No alerts yet. New devices and outages will appear here.</li>`;
 }
+
+/* Demo mode: on GitHub Pages (or ?demo=1) there is no Python backend, so
+   monitoring panels show clearly-labelled sample data. Practice Lab and
+   Timed Exam are fully functional. Real network data never leaves the
+   computer running the local version. */
+const DEMO = location.hostname.endsWith(".github.io") ||
+  new URLSearchParams(location.search).has("demo");
+const DEMO_CITIES = [
+  { city: "N. Virginia", x: 27, y: 38, base: 18 },
+  { city: "London", x: 49, y: 29, base: 82 },
+  { city: "Frankfurt", x: 52, y: 31, base: 91 },
+  { city: "Mumbai", x: 68, y: 48, base: 196 },
+  { city: "Singapore", x: 76, y: 61, base: 228 },
+  { city: "Sydney", x: 88, y: 78, base: 204 }
+];
+const jitter = base => Math.max(4, Math.round(base + (Math.random() - 0.5) * base * 0.18));
+const demoDevices = [
+  { ip: "192.168.1.1", mac: "aa:bb:cc:00:00:01", name: "Router (sample)", trusted: true, is_new: false },
+  { ip: "192.168.1.24", mac: "aa:bb:cc:00:00:02", name: "Living room TV (sample)", trusted: true, is_new: false },
+  { ip: "192.168.1.37", mac: "aa:bb:cc:00:00:03", name: "Work laptop (sample)", trusted: true, is_new: false },
+  { ip: "192.168.1.58", mac: "aa:bb:cc:00:00:04", name: "", trusted: false, is_new: true }
+];
+function demoData(url) {
+  if (url.startsWith("/api/status")) return {
+    hostname: "demo-computer", os: "Demo mode (sample data)", local_ip: "192.168.1.50",
+    gateway: "192.168.1.1", gateway_reachable: true, dns: ["1.1.1.1", "8.8.8.8"],
+    internet_up: true, internet_ms: jitter(14),
+    security: { firewall: "On", antivirus: "On" },
+    connections: { established: 23, sample: [
+      { local_port: 52341, remote: "142.250.80.46:443" },
+      { local_port: 52355, remote: "140.82.114.4:443" } ] },
+    checked_at: new Date().toLocaleTimeString()
+  };
+  if (url.startsWith("/api/latency/history")) {
+    const minutes = parseInt(new URLSearchParams(url.split("?")[1] || "").get("minutes") || "60", 10);
+    const now = Date.now() / 1000, points = [], summary = {};
+    for (let i = 40; i >= 0; i--) {
+      const probes = {};
+      DEMO_CITIES.forEach(c => probes[c.city] = jitter(c.base));
+      points.push({ ts: now - i * (minutes * 60 / 40), probes });
+    }
+    DEMO_CITIES.forEach(c => {
+      const v = points.map(p => p.probes[c.city]);
+      summary[c.city] = { min: Math.min(...v), avg: Math.round(v.reduce((a, b) => a + b) / v.length),
+                          max: Math.max(...v), latest: v[v.length - 1], samples: v.length };
+    });
+    return { minutes, cities: DEMO_CITIES.map(c => c.city), points, summary };
+  }
+  if (url.startsWith("/api/latency"))
+    return { probes: DEMO_CITIES.map(c => ({ city: c.city, x: c.x, y: c.y, ms: jitter(c.base) })) };
+  if (url.startsWith("/api/devices")) return { devices: demoDevices };
+  if (url.startsWith("/api/speedtest"))
+    return { ok: true, download_mbps: 248.6, megabytes: 10, seconds: 0.32 };
+  if (url.startsWith("/api/traceroute")) return {
+    target: "google.com",
+    hops: [ { ip: "192.168.1.1", ms: 2 }, { ip: "10.20.0.1", ms: 9 },
+            { ip: "72.14.215.85", ms: 14 }, { ip: "142.250.80.46", ms: 16 } ],
+    note: "" };
+  throw new Error("Unknown demo endpoint " + url);
+}
+if (DEMO) document.addEventListener("DOMContentLoaded", () =>
+  $("demo-banner")?.classList.remove("hidden"));
+
 async function getJSON(url) {
+  if (DEMO) return demoData(url);
   const r = await fetch(url, { cache: "no-store" });
   if (!r.ok) throw new Error(`${url} returned ${r.status}`);
   return r.json();
@@ -121,6 +185,15 @@ $("devices").addEventListener("click", async e => {
   const note = document.querySelector(`[data-note="${CSS.escape(mac)}"]`);
   btn.disabled = true;
   try {
+    if (DEMO) {
+      const d = demoDevices.find(x => x.mac === mac);
+      if (d) { d.name = name; d.trusted = trusted; d.is_new = false; }
+      if (note) note.textContent = "✓ Saved (demo)";
+      deviceEditing = false; lastDeviceSignature = "";
+      setTimeout(refresh, 400);
+      btn.disabled = false;
+      return;
+    }
     const r = await fetch("/api/devices/name", {
       method: "POST",
       headers: { "Content-Type": "application/json" },

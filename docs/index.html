@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Roshan's Home NOC / SOC Dashboard</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="demo-banner" class="demo-banner hidden">🌐 <strong>Live demo</strong> — sample data shown for the monitoring panels.
+    Practice Lab &amp; Timed Exam work fully. To monitor <em>your own</em> network, run it locally:
+    <a href="https://github.com/roshbh/home-noc-soc-dashboard" target="_blank" rel="noopener">github.com/roshbh/home-noc-soc-dashboard</a></div>
+  <div id="outage" class="outage hidden">⚠ INTERNET DOWN — check gateway, then ISP. Start the incident drill below to practice.</div>
+
+  <header>
+    <div>
+      <h1>🖥️ Home NOC / SOC Dashboard</h1>
+      <p class="sub">Live home-network view that also teaches A+ / CCNA basics · <span id="clock"></span></p>
+    </div>
+    <div class="controls">
+      <label>Theme
+        <select id="theme">
+          <option value="cyan">Cyan Ops</option>
+          <option value="green">Matrix Green</option>
+          <option value="amber">Amber Alert</option>
+          <option value="violet">Violet SOC</option>
+        </select>
+      </label>
+      <button id="refresh">↻ Refresh now</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="cards" aria-label="Network status">
+      <article class="card"><h2>Internet</h2><p id="internet" class="big">Checking…</p><p id="internet-ms" class="muted"></p></article>
+      <article class="card"><h2>This computer</h2><p id="local-ip" class="big">—</p><p id="hostname" class="muted"></p></article>
+      <article class="card"><h2>Gateway (router)</h2><p id="gateway" class="big">—</p><p id="gateway-state" class="muted"></p></article>
+      <article class="card"><h2>DNS servers</h2><p id="dns" class="big small-big">—</p><p class="muted">Port 53 · name → IP</p></article>
+      <article class="card"><h2>Firewall</h2><p id="firewall" class="big">—</p><p class="muted">Blocks unwanted traffic</p></article>
+      <article class="card"><h2>Antivirus</h2><p id="antivirus" class="big">—</p><p class="muted">Endpoint protection</p></article>
+    </section>
+
+    <section class="grid">
+      <article class="panel map-panel">
+        <h2>🌍 World latency map</h2>
+        <p class="muted">TCP round-trip time to regional servers. Lower is faster; distance adds delay.</p>
+        <div id="map" class="map" aria-label="World latency map">
+          <div class="home-dot" title="You">⌂</div>
+        </div>
+        <ul id="latency-list" class="latency-list"></ul>
+      </article>
+
+      <article class="panel">
+        <h2>📡 Devices on your network</h2>
+        <p class="muted">From this computer's ARP cache. Name each device (e.g. "Living room TV") and tick <strong>Trusted</strong> so a <strong>NEW</strong> badge only appears for devices you don't recognize.</p>
+        <div id="devices" class="table-wrap">Loading…</div>
+        <h3>Active connections</h3>
+        <p><span id="conn-count" class="big">—</span> <span class="muted">established TCP connections</span></p>
+        <ul id="conn-sample" class="mono-list"></ul>
+      </article>
+
+      <article class="panel">
+        <h2>🧰 One-click tools</h2>
+        <button id="speed-btn">▶ Run download speed test</button>
+        <p id="speed-result" class="result muted">Downloads about 10 MB from Cloudflare. Only runs when clicked.</p>
+        <hr>
+        <label>Traceroute to
+          <select id="trace-target">
+            <option value="google">google.com</option>
+            <option value="cloudflare">1.1.1.1 (Cloudflare DNS)</option>
+            <option value="quad9">9.9.9.9 (Quad9 DNS)</option>
+          </select>
+        </label>
+        <button id="trace-btn">▶ Run traceroute</button>
+        <div id="trace-result" class="result muted">Shows each router hop your data passes through. Can take up to ~45 seconds.</div>
+      </article>
+
+      <article class="panel">
+        <h2>🚨 Alerts</h2>
+        <ul id="alerts" class="alerts"><li class="muted">No alerts yet. New devices and outages will appear here.</li></ul>
+      </article>
+    </section>
+
+    <section class="panel history-panel">
+      <div class="history-head">
+        <div>
+          <h2>📈 Latency history</h2>
+          <p class="muted">Recorded every refresh while the dashboard is open, kept for 24 hours. Spikes often mean Wi-Fi congestion, a busy download, or ISP trouble.</p>
+        </div>
+        <label>Time range
+          <select id="history-range">
+            <option value="15">Last 15 minutes</option>
+            <option value="60" selected>Last 1 hour</option>
+            <option value="360">Last 6 hours</option>
+            <option value="1440">Last 24 hours</option>
+          </select>
+        </label>
+      </div>
+      <div id="history-legend" class="history-legend"></div>
+      <canvas id="history-chart" height="260" aria-label="Latency history chart"></canvas>
+      <p id="history-empty" class="muted hidden">No history yet — leave the dashboard open and a chart will build up, one point every 15 seconds.</p>
+      <div id="history-stats" class="table-wrap"></div>
+    </section>
+
+    <nav class="lab-tabs" role="tablist" aria-label="Study tabs">
+      <button data-lab="practice" class="active" role="tab">🏋️ Practice Lab</button>
+      <button data-lab="exam" role="tab">⏱️ Timed Exam</button>
+    </nav>
+
+    <section class="panel practice-panel" id="practice-lab">
+      <div class="history-head">
+        <div>
+          <h2>🏋️ Practice Lab — Basic &amp; Advanced</h2>
+          <p class="muted">140 real-world scenario questions with hints &amp; memory tricks — Routing &amp; Switching · IP Addressing · DNS/DHCP · Security+ · CCNA · NOC · SOC.
+          <strong>100% virtual:</strong> simulations run only in your browser — no packets are sent,
+          nothing on your real network or this dashboard is changed, and live monitoring keeps running.</p>
+        </div>
+        <div class="practice-stats" id="practice-stats" aria-label="Practice progress"></div>
+      </div>
+
+      <div class="practice-controls">
+        <label>Track
+          <select id="practice-track">
+            <option value="all">All tracks (mixed)</option>
+            <option value="routing-switching">Routing &amp; Switching</option>
+            <option value="ip-addressing">IP Addressing &amp; Subnetting</option>
+            <option value="dns-dhcp">DNS &amp; DHCP</option>
+            <option value="security-plus">Security+</option>
+            <option value="ccna">CCNA</option>
+            <option value="noc">NOC Operations</option>
+            <option value="soc">SOC Operations</option>
+          </select>
+        </label>
+        <label>Level
+          <select id="practice-level">
+            <option value="all">Basic + Advanced</option>
+            <option value="basic">Basic</option>
+            <option value="advanced">Advanced</option>
+          </select>
+        </label>
+        <div class="practice-modes" role="tablist" aria-label="Practice mode">
+          <button data-mode="quiz" class="active">❓ Quiz</button>
+          <button data-mode="subnet">🧮 Subnet Trainer</button>
+          <button data-mode="sim">🖧 Simulations</button>
+        </div>
+      </div>
+
+      <div id="practice-body" class="practice-body"></div>
+      <p class="muted practice-foot">Progress is saved in this browser only.
+        <button id="practice-reset" class="link-btn">Reset practice progress</button></p>
+    </section>
+
+
+    <section class="panel practice-panel hidden" id="exam-panel">
+      <div class="history-head">
+        <div>
+          <h2>⏱️ Timed Exam Mode</h2>
+          <p class="muted">Real-exam rules: countdown timer, no hints until review, flag questions,
+          change answers, auto-submit when time runs out. Questions are drawn from the same
+          140-question real-world scenario bank. <strong>100% virtual</strong> — nothing on your
+          real network is touched.</p>
+        </div>
+        <div class="practice-stats" id="exam-stats" aria-label="Exam history"></div>
+      </div>
+      <div class="practice-controls">
+        <label>Track
+          <select id="exam-track">
+            <option value="all">All tracks (mixed)</option>
+            <option value="routing-switching">Routing &amp; Switching</option>
+            <option value="ip-addressing">IP Addressing &amp; Subnetting</option>
+            <option value="dns-dhcp">DNS &amp; DHCP</option>
+            <option value="security-plus">Security+</option>
+            <option value="ccna">CCNA</option>
+            <option value="noc">NOC Operations</option>
+            <option value="soc">SOC Operations</option>
+          </select>
+        </label>
+        <label>Level
+          <select id="exam-level">
+            <option value="all">Basic + Advanced</option>
+            <option value="basic">Basic</option>
+            <option value="advanced">Advanced</option>
+          </select>
+        </label>
+        <label>Questions
+          <select id="exam-count">
+            <option value="10">10 questions</option>
+            <option value="20" selected>20 questions</option>
+            <option value="30">30 questions</option>
+            <option value="50">50 questions</option>
+          </select>
+        </label>
+        <label>Time per question
+          <select id="exam-pace">
+            <option value="60">1 minute (fast)</option>
+            <option value="90" selected>1.5 minutes (exam pace)</option>
+            <option value="120">2 minutes (relaxed)</option>
+          </select>
+        </label>
+        <button id="exam-start">▶ Start exam</button>
+      </div>
+      <div id="exam-body" class="practice-body">
+        <p class="muted">Pick a track, level and length, then start. Passing score: 70%.
+        Your best score and exam history are saved in this browser only.</p>
+      </div>
+    </section>
+
+    <section class="grid">
+      <article class="panel">
+        <h2>🎓 Learn mode — A+ / CCNA</h2>
+        <div class="learn-buttons" id="learn-buttons"></div>
+        <div id="learn-body" class="learn-body"></div>
+      </article>
+
+      <article class="panel drill">
+        <h2>🧯 Incident-response drill</h2>
+        <p class="muted">Practice only — this never changes your real network.</p>
+        <p id="drill-scenario"></p>
+        <ul id="drill-evidence" class="evidence"></ul>
+        <div class="drill-actions">
+          <button data-answer="pc">Problem is this PC</button>
+          <button data-answer="router">Problem is router / gateway</button>
+          <button data-answer="isp">Problem is ISP / internet</button>
+          <button data-answer="dns">Problem is DNS</button>
+        </div>
+        <p id="drill-feedback" class="result"></p>
+        <p class="muted">Score: <strong id="drill-score">0 / 0</strong> · <button id="drill-next" class="link-btn">New scenario</button></p>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    Built for learning on your own home network. Get IT permission before use at work or school.
+    Refreshes every 15 seconds · Last checked <span id="checked">—</span>
+  </footer>
+
+  <script src="app.js"></script>
+  <script src="practice.js" defer></script>
+</body>
+</html>

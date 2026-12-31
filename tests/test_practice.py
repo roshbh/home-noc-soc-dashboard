@@ -16,7 +16,26 @@ class TestPracticeLab(unittest.TestCase):
             for level in ("basic", "advanced"):
                 count = len(re.findall(
                     r'\{t:"%s",l:"%s"' % (track, level), PRACTICE))
-                self.assertGreaterEqual(count, 5, f"{track}/{level}: {count}")
+                self.assertGreaterEqual(count, 10, f"{track}/{level}: {count}")
+
+    def test_question_bank_size_hints_and_tricks(self):
+        questions = len(re.findall(r'\{t:"', PRACTICE))
+        self.assertGreaterEqual(questions, 140)
+        # Every question carries an explanation; new questions carry inline
+        # hint/trick fields and the original 70 get theirs from NOTES.
+        self.assertGreaterEqual(PRACTICE.count('e:"'), 140)
+        self.assertGreaterEqual(PRACTICE.count('h:"'), 70)
+        self.assertGreaterEqual(PRACTICE.count('m:"'), 70)
+        self.assertIn("const NOTES", PRACTICE)
+        self.assertIn("Memory trick", PRACTICE)
+        self.assertIn("Show hint", PRACTICE)
+
+    def test_timed_exam_tab(self):
+        self.assertIn('id="exam-panel"', INDEX)
+        self.assertIn('data-lab="exam"', INDEX)
+        self.assertIn("Timed Exam", INDEX)
+        for marker in ("startExam", "submitExam", "examTimer", "Flag for review"):
+            self.assertIn(marker, PRACTICE)
 
     def test_simulations_cover_tracks(self):
         for track in TRACKS:

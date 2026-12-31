@@ -120,3 +120,6 @@ footer{color:var(--muted);padding:0 1.4rem 1.4rem;font-size:.9rem}
 .exam-nav button.flagged{box-shadow:inset 0 0 0 2px var(--warn)}
 .practice-choices button.selected{border-color:var(--accent);background:rgba(56,189,248,.16);font-weight:700}
 .exam-review{border-top:1px solid var(--border);padding:.8rem 0}
+
+.demo-banner{background:rgba(56,189,248,.14);border-bottom:2px solid var(--accent);padding:.7rem 1rem;text-align:center;line-height:1.5}
+.demo-banner a{color:var(--accent);font-weight:700}
